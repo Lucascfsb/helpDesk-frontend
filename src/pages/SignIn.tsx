@@ -9,7 +9,7 @@ import { Input } from "../components/Input";
 import { Button } from "../components/Button";
 
 const signInSchema = z.object({
-  email: z.string().email("E-mail inválido"),
+  email: z.string("E-mail inválido"),
   password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres").trim(),
 });
 
@@ -49,9 +49,7 @@ export function SignIn() {
 
   return (
     <div className="w-full max-w-100 flex flex-col gap-6">
-      {/* Bloco 1: SignIn Card (Largura 400px, Padding 28px, Borda e Raio idênticos ao Figma) */}
       <div className="w-full bg-white border border-gray-500 rounded-[10px] p-7 flex flex-col gap-10">
-        {/* Title */}
         <div className="flex flex-col gap-0.5 w-full">
           <h2 className="text-[20px] font-bold text-gray-200 leading-[140%]">
             Acesse o portal
@@ -61,7 +59,6 @@ export function SignIn() {
           </p>
         </div>
 
-        {/* Form Fields */}
         <form action={formAction} className="w-full flex flex-col gap-4">
           <Input
             name="email"
@@ -82,7 +79,6 @@ export function SignIn() {
             {state?.message}
           </p>
 
-          {/* Botão Entrar (#1E2024 com border-radius de 5px igual ao Figma) */}
           <Button
             type="submit"
             isLoading={isLoading}
@@ -93,7 +89,6 @@ export function SignIn() {
         </form>
       </div>
 
-      {/* Bloco 2: Create account Card (Largura 400px, Altura fixa/flexível, Padding 28px) */}
       <div className="w-full bg-white border border-gray-500 rounded-[10px] p-7 flex flex-col gap-6">
         <div className="flex flex-col gap-0.5 w-full">
           <h3 className="text-[16px] font-bold text-gray-200 leading-[140%]">
