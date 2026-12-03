@@ -2,15 +2,17 @@ import { classMerge } from "../utils/classMerge";
 
 type Props = React.ComponentProps<"button"> & {
   isLoading?: boolean;
-  variant?: "base" | "icon" | "iconSmall";
+  variant?: "primary" | "secondary" | "icon" | "iconSmall";
 };
 
 const variants = {
-  button: {
-    base: "h-12",
-    icon: "h-12 w-12",
-    iconSmall: "h-8 w-8",
-  },
+  primary:
+    "h-10 px-4 bg-gray-200 hover:bg-gray-300 text-gray-600 font-bold text-sm rounded-[5px]",
+  secondary:
+    "h-10 px-4 bg-gray-500 hover:bg-gray-400 text-gray-200 font-bold text-sm rounded-[5px]",
+  icon: "h-10 w-10 bg-gray-200 hover:bg-gray-300 text-gray-600 rounded-[5px]",
+  iconSmall:
+    "h-7 w-7 bg-gray-500 hover:bg-gray-400 text-gray-200 rounded-[5px]",
 };
 
 export function Button({
@@ -18,7 +20,7 @@ export function Button({
   isLoading,
   className,
   type = "button",
-  variant = "base",
+  variant = "primary",
   ...rest
 }: Props) {
   return (
@@ -26,8 +28,8 @@ export function Button({
       type={type}
       disabled={isLoading}
       className={classMerge([
-        "flex items-center justify-center bg-green-100 rounded-lg text-white cursor-pointer hover:bg-green-200 transition ease-linear disabled:opacity-50",
-        variants.button[variant],
+        "flex items-center justify-center gap-2 cursor-pointer transition ease-linear disabled:opacity-50 disabled:cursor-not-allowed",
+        variants[variant],
         isLoading && "cursor-progress",
         className,
       ])}

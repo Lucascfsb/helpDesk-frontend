@@ -1,4 +1,5 @@
 import { useActionState } from "react";
+import { Link } from "react-router";
 import { z, ZodError } from "zod";
 import { AxiosError } from "axios";
 
@@ -9,7 +10,7 @@ import { Input } from "../components/Input";
 import { Button } from "../components/Button";
 
 const signInSchema = z.object({
-  email: z.string("E-mail inválido"),
+  email: z.email("E-mail inválido").trim(),
   password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres").trim(),
 });
 
@@ -17,7 +18,7 @@ export function SignIn() {
   const [state, formAction, isLoading] = useActionState(signIn, null);
   const auth = useAuth();
 
-  async function signIn(_: any, formData: FormData) {
+  async function signIn(_: unknown, formData: FormData) {
     try {
       const data = signInSchema.parse({
         email: formData.get("email"),
@@ -48,13 +49,13 @@ export function SignIn() {
   }
 
   return (
-    <div className="w-full max-w-100 flex flex-col gap-6">
-      <div className="w-full bg-white border border-gray-500 rounded-[10px] p-7 flex flex-col gap-10">
+    <div className="w-full max-w-100 flex flex-col gap-4">
+      <div className="w-full bg-white border border-gray-500 rounded-[10px] p-7 flex flex-col gap-8">
         <div className="flex flex-col gap-0.5 w-full">
-          <h2 className="text-[20px] font-bold text-gray-200 leading-[140%]">
+          <h2 className="text-lg font-bold text-gray-200 leading-[140%]">
             Acesse o portal
           </h2>
-          <p className="text-[12px] font-normal text-gray-300 leading-[140%]">
+          <p className="text-xs font-normal text-gray-300 leading-[140%]">
             Entre usando seu e-mail e senha cadastrados
           </p>
         </div>
@@ -75,36 +76,34 @@ export function SignIn() {
             placeholder="Digite sua senha"
           />
 
-          <p className="text-sm font-medium text-feedback-danger text-center">
-            {state?.message}
-          </p>
+          {state?.message && (
+            <p className="text-xs font-medium text-feedback-danger text-center">
+              {state.message}
+            </p>
+          )}
 
-          <Button
-            type="submit"
-            isLoading={isLoading}
-            className="w-full h-10 bg-gray-200 hover:bg-gray-300 text-gray-600 font-bold text-[14px] rounded-[5px] mt-2 flex items-center justify-center"
-          >
+          <Button type="submit" isLoading={isLoading} className="w-full mt-2">
             Entrar
           </Button>
         </form>
       </div>
 
-      <div className="w-full bg-white border border-gray-500 rounded-[10px] p-7 flex flex-col gap-6">
+      <div className="w-full bg-white border border-gray-500 rounded-[10px] p-7 flex flex-col gap-5">
         <div className="flex flex-col gap-0.5 w-full">
-          <h3 className="text-[16px] font-bold text-gray-200 leading-[140%]">
+          <h3 className="text-base font-bold text-gray-200 leading-[140%]">
             Ainda não tem uma conta?
           </h3>
-          <p className="text-[12px] font-normal text-gray-300 leading-[140%]">
+          <p className="text-xs font-normal text-gray-300 leading-[140%]">
             Cadastre agora mesmo
           </p>
         </div>
 
-        <a
-          href="/signup"
-          className="w-full h-10 bg-gray-500 hover:bg-gray-400 text-gray-200 font-bold text-[14px] rounded-[5px] flex items-center justify-center transition ease-linear"
+        <Link
+          to="/signup"
+          className="w-full h-10 bg-gray-500 hover:bg-gray-400 text-gray-200 font-bold text-sm rounded-[5px] flex items-center justify-center transition ease-linear"
         >
           Criar conta
-        </a>
+        </Link>
       </div>
     </div>
   );

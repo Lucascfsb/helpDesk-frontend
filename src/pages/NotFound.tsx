@@ -1,16 +1,18 @@
+import { Link } from "react-router";
+
 export function NotFound() {
   return (
-    <div className="w-screen h-screen flex justify-center items-center">
-      <div className="flex flex-col">
-        <h1 className="text-gray-100 font-semibold text-2xl mb-10">
-          Ops! Página não encontrada. 😅
+    <div className="w-screen h-screen flex justify-center items-center bg-gray-600">
+      <div className="flex flex-col items-center gap-6">
+        <h1 className="text-gray-100 font-bold text-xl">
+          Ops! Página não encontrada.
         </h1>
-        <a
-          href="/"
-          className="font-semibold text-center text-green-100 hover:text-green-200 transition ease-linear"
+        <Link
+          to="/"
+          className="font-bold text-sm text-blue-base hover:text-blue-dark transition ease-linear"
         >
           Voltar para a página inicial
-        </a>
+        </Link>
       </div>
     </div>
   );
