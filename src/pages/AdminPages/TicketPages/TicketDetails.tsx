@@ -2,17 +2,17 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Clock, CircleCheck } from "lucide-react";
 
-import { api } from "../../services/api";
-import type { Ticket, TicketStatus } from "../../types/ticket";
+import { api } from "../../../services/api";
+import type { Ticket, TicketStatus } from "../../../types/ticket";
 import {
   calculateTicketTotal,
   formatCurrency,
   formatDateTime,
   formatTicketCode,
   getInitials,
-} from "../../utils/formatters";
-import { Button } from "../../components/Button";
-import { TicketStatusBadge } from "../../components/TicketStatusBadge";
+} from "../../../utils/formatters";
+import { Button } from "../../../components/Button";
+import { TicketStatusBadge } from "../../../components/TicketStatusBadge";
 
 export function TicketDetails() {
   const { id } = useParams<{ id: string }>();
@@ -160,7 +160,7 @@ export function TicketDetails() {
           <div className="flex flex-col gap-1">
             <span className="text-xs font-bold text-gray-400">Categoria</span>
             <p className="text-sm text-gray-200">
-              {baseService?.service?.name ?? "Não informada"}
+              {baseService?.service?.title ?? "Não informada"}
             </p>
           </div>
 
@@ -236,7 +236,7 @@ export function TicketDetails() {
                     key={item.id ?? `${item.service.id}-${idx}`}
                     className="flex items-center justify-between text-xs text-gray-200"
                   >
-                    <span>{item.service.name}</span>
+                    <span>{item.service.title}</span>
                     <span>{formatCurrency(item.price)}</span>
                   </div>
                 ))}

@@ -1,3 +1,4 @@
+// src/utils/formatters.ts
 export function getInitials(name?: string, fallback = "UA"): string {
   if (!name?.trim()) return fallback;
   const parts = name.trim().split(/\s+/);
@@ -13,10 +14,14 @@ export function formatCurrency(value: number | string): string {
   }).format(Number.isFinite(numeric) ? numeric : 0);
 }
 
-export function formatDateTime(isoDate: string): {
+export function formatDateTime(isoDate?: string | null): {
   date: string;
   time: string;
 } {
+  if (!isoDate) {
+    return { date: "--/--/--", time: "--:--" };
+  }
+
   const parsed = new Date(isoDate);
   if (Number.isNaN(parsed.getTime())) {
     return { date: "--/--/--", time: "--:--" };
@@ -46,10 +51,14 @@ export function formatTicketCode(
   if (/^\d+$/.test(ticket.id)) {
     return ticket.id.padStart(5, "0");
   }
+  const cleanId = ticket.id.replace(/-/g, "").toUpperCase();
+  if (cleanId.length >= 5) {
+    return cleanId.slice(0, 5);
+  }
   if (typeof index === "number") {
     return String(index + 1).padStart(5, "0");
   }
-  return ticket.id.slice(0, 5).toUpperCase();
+  return cleanId || "00000";
 }
 
 export function calculateTicketTotal(

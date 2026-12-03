@@ -2,17 +2,17 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Pencil } from "lucide-react";
 
-import { api } from "../../services/api";
-import type { Ticket } from "../../types/ticket";
+import { api } from "../../../services/api";
+import type { Ticket } from "../../../types/ticket";
 import {
   calculateTicketTotal,
   formatCurrency,
   formatDateTime,
   formatTicketCode,
   getInitials,
-} from "../../utils/formatters";
-import { Button } from "../../components/Button";
-import { TicketStatusBadge } from "../../components/TicketStatusBadge";
+} from "../../../utils/formatters";
+import { Button } from "../../../components/Button";
+import { TicketStatusBadge } from "../../../components/TicketStatusBadge";
 
 const MOCK_TICKETS: Ticket[] = [
   {
@@ -32,7 +32,7 @@ const MOCK_TICKETS: Ticket[] = [
     services: [
       {
         price: 180,
-        service: { id: "s1", name: "Instalação de Rede", price: 180 },
+        service: { id: "s1", title: "Instalação de Rede", price: 180 },
       },
     ],
   },
@@ -54,13 +54,16 @@ const MOCK_TICKETS: Ticket[] = [
     services: [
       {
         price: 200,
-        service: { id: "s2", name: "Recuperação de Dados", price: 200 },
+        service: { id: "s2", title: "Recuperação de Dados", price: 200 },
       },
       {
         price: 120,
-        service: { id: "s5", name: "Assinatura de backup", price: 120 },
+        service: { id: "s5", title: "Assinatura de backup", price: 120 },
       },
-      { price: 75, service: { id: "s6", name: "Formatação do PC", price: 75 } },
+      {
+        price: 75,
+        service: { id: "s6", title: "Formatação do PC", price: 75 },
+      },
     ],
   },
   {
@@ -80,7 +83,7 @@ const MOCK_TICKETS: Ticket[] = [
     services: [
       {
         price: 150,
-        service: { id: "s3", name: "Manutenção de Hardware", price: 150 },
+        service: { id: "s3", title: "Manutenção de Hardware", price: 150 },
       },
     ],
   },
@@ -97,7 +100,7 @@ const MOCK_TICKETS: Ticket[] = [
     services: [
       {
         price: 200,
-        service: { id: "s4", name: "Suporte de Software", price: 200 },
+        service: { id: "s4", title: "Suporte de Software", price: 200 },
       },
     ],
   },
@@ -114,7 +117,7 @@ const MOCK_TICKETS: Ticket[] = [
     services: [
       {
         price: 80,
-        service: { id: "s4", name: "Suporte de Software", price: 80 },
+        service: { id: "s4", title: "Suporte de Software", price: 80 },
       },
     ],
   },
@@ -206,7 +209,7 @@ export function Tickets() {
                 tickets.map((ticket, index) => {
                   const { date, time } = formatDateTime(ticket.updatedAt);
                   const primaryService =
-                    ticket.services[0]?.service?.name ?? "Serviço geral";
+                    ticket.services[0]?.service?.title ?? "Serviço geral";
                   const total = calculateTicketTotal(ticket.services);
 
                   return (

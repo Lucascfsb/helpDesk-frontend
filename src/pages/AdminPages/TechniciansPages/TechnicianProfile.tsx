@@ -2,16 +2,16 @@ import { type SubmitEvent, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ArrowLeft, X } from "lucide-react";
 
-import { api } from "../../services/api";
-import type { Technician } from "../../types/technician";
-import { getInitials } from "../../utils/formatters";
+import { api } from "../../../services/api";
+import type { Technician } from "../../../types/technician";
+import { getInitials } from "../../../utils/formatters";
 import {
   AFTERNOON_HOURS,
   MORNING_HOURS,
   NIGHT_HOURS,
   sortHours,
-} from "../../utils/availability";
-import { Button } from "../../components/Button";
+} from "../../../utils/availability";
+import { Button } from "../../../components/Button";
 
 interface HourGroupProps {
   title: string;

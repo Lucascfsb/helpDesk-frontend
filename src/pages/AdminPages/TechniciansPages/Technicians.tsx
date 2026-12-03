@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { Pencil, Plus } from "lucide-react";
 
-import { api } from "../../services/api";
-import type { Technician } from "../../types/technician";
-import { getInitials } from "../../utils/formatters";
-import { sortHours } from "../../utils/availability";
-import { Button } from "../../components/Button";
+import { api } from "../../../services/api";
+import type { Technician } from "../../../types/technician";
+import { getInitials } from "../../../utils/formatters";
+import { sortHours } from "../../../utils/availability";
+import { Button } from "../../../components/Button";
 
 const MOCK_TECHNICIANS: Technician[] = [
   {

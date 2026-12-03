@@ -1,11 +1,11 @@
 import { Routes, Route, Navigate } from "react-router";
 
 import { AdminLayout } from "../components/AdminLayout";
-import { Tickets } from "../pages/AdminPages/Tickets";
-import { TicketDetails } from "../pages/AdminPages/TicketDetails";
+import { Tickets } from "../pages/AdminPages/TicketPages/Tickets";
+import { TicketDetails } from "../pages/AdminPages/TicketPages/TicketDetails";
 import { NotFound } from "../pages/NotFound";
-import { Technicians } from "../pages/TechniciansPages/Technicians";
-import { TechnicianProfile } from "../pages/TechniciansPages/TechnicianProfile";
+import { Technicians } from "../pages/AdminPages/TechniciansPages/Technicians";
+import { TechnicianProfile } from "../pages/AdminPages/TechniciansPages/TechnicianProfile";
 
 export function AdminRoutes() {
   return (

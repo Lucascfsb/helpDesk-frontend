@@ -1,3 +1,4 @@
+// src/types/ticket.ts
 export type TicketStatus = "OPEN" | "IN_PROGRESS" | "CLOSED";
 
 export interface TicketServiceItem {
@@ -5,7 +6,8 @@ export interface TicketServiceItem {
   price: number | string;
   service: {
     id: string;
-    name: string;
+    title: string;
+    category?: string;
     price: number | string;
   };
 }
@@ -16,9 +18,9 @@ export interface Ticket {
   title: string;
   description?: string | null;
   status: TicketStatus;
-  createdAt: string;
-  updatedAt: string;
   scheduledAt?: string;
+  createdAt: string;
+  updatedAt?: string | null;
   customer: {
     id: string;
     name: string;
