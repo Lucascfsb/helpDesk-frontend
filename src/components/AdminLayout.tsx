@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import { ClipboardList, Users, Briefcase, Wrench, Menu, X } from "lucide-react";
 
 import logoIconSvg from "../assets/iconLight.svg";
+import { Button } from "./Button";
 
 interface NavItem {
   to: string;
@@ -59,12 +60,44 @@ function AdminBrand() {
   );
 }
 
+function UserAvatar({
+  name = "Usuário Adm",
+  initials = "UA",
+  avatarUrl,
+}: {
+  name?: string;
+  initials?: string;
+  avatarUrl?: string;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  const showImage = Boolean(avatarUrl) && !imgError;
+
+  if (showImage) {
+    return (
+      <img
+        src={avatarUrl}
+        alt={name}
+        onError={() => setImgError(true)}
+        className="w-9 h-9 rounded-full object-cover shrink-0"
+      />
+    );
+  }
+
+  return (
+    <div
+      title={name}
+      className="w-9 h-9 rounded-full bg-blue-dark text-white text-xs font-semibold flex items-center justify-center shrink-0 select-none"
+    >
+      {initials}
+    </div>
+  );
+}
+
 function AdminUserFooter() {
   return (
     <div className="flex items-center gap-3 px-2 pt-4 border-t border-gray-200">
-      <div className="w-9 h-9 rounded-full bg-blue-dark text-white text-xs font-semibold flex items-center justify-center shrink-0">
-        UA
-      </div>
+      <UserAvatar initials="UA" />
       <div className="flex flex-col min-w-0">
         <span className="text-sm font-medium text-white truncate">
           Usuário Adm
@@ -83,16 +116,28 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-gray-100 overflow-hidden">
       {/* Header Mobile (Mobile-First) */}
-      <header className="flex md:hidden items-center justify-between px-6 py-4 text-white shrink-0">
-        <AdminBrand />
+      <header className="flex md:hidden items-center justify-between px-4 py-4 text-white shrink-0">
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="iconSmall"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+            className="bg-gray-200 hover:bg-gray-300 text-gray-400 hover:text-white"
+          >
+            {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+          </Button>
+
+          <AdminBrand />
+        </div>
 
         <button
           type="button"
           onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          aria-label={isMobileMenuOpen ? "Fechar menu" : "Abrir menu"}
-          className="p-2 rounded-lg text-gray-400 hover:bg-gray-200 hover:text-white transition-colors"
+          aria-label="Perfil do administrador"
+          className="rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-base"
         >
-          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          <UserAvatar initials="UA" />
         </button>
       </header>
 
