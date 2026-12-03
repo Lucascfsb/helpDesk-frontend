@@ -4,6 +4,8 @@ import { AdminLayout } from "../components/AdminLayout";
 import { Tickets } from "../pages/AdminPages/Tickets";
 import { TicketDetails } from "../pages/AdminPages/TicketDetails";
 import { NotFound } from "../pages/NotFound";
+import { Technicians } from "../pages/TechniciansPages/Technicians";
+import { TechnicianProfile } from "../pages/TechniciansPages/TechnicianProfile";
 
 export function AdminRoutes() {
   return (
@@ -12,12 +14,9 @@ export function AdminRoutes() {
         <Route path="/" element={<Navigate to="/chamados" replace />} />
         <Route path="/chamados" element={<Tickets />} />
         <Route path="/chamados/:id" element={<TicketDetails />} />
-        <Route
-          path="/tecnicos"
-          element={
-            <h1 className="text-xl font-bold text-blue-dark">Técnicos</h1>
-          }
-        />
+        <Route path="/tecnicos" element={<Technicians />} />
+        <Route path="/tecnicos/novo" element={<TechnicianProfile />} />
+        <Route path="/tecnicos/:id" element={<TechnicianProfile />} />
         <Route
           path="/clientes"
           element={
