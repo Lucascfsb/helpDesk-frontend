@@ -1,7 +1,7 @@
 import { Routes, Route } from "react-router";
 
-import { SignIn } from "../pages/SignIn";
-import { SignUp } from "../pages/SignUp";
+import { SignIn } from "../pages/AuthPages/SignIn";
+import { SignUp } from "../pages/AuthPages/SignUp";
 import { NotFound } from "../pages/NotFound";
 import { AuthLayout } from "../components/AuthLayout";
 

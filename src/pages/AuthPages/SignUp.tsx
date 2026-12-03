@@ -1,32 +1,33 @@
 import { useActionState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { z, ZodError } from "zod";
 import { AxiosError } from "axios";
 
-import { api } from "../services/api";
-import { useAuth } from "../hooks/useAuth";
+import { api } from "../../services/api";
 
-import { Input } from "../components/Input";
-import { Button } from "../components/Button";
+import { Input } from "../../components/Input";
+import { Button } from "../../components/Button";
 
-const signInSchema = z.object({
+const signUpSchema = z.object({
+  name: z.string().min(2, "Informe seu nome completo").trim(),
   email: z.email("E-mail inválido").trim(),
   password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres").trim(),
 });
 
-export function SignIn() {
-  const [state, formAction, isLoading] = useActionState(signIn, null);
-  const auth = useAuth();
+export function SignUp() {
+  const [state, formAction, isLoading] = useActionState(signUp, null);
+  const navigate = useNavigate();
 
-  async function signIn(_: unknown, formData: FormData) {
+  async function signUp(_: unknown, formData: FormData) {
     try {
-      const data = signInSchema.parse({
+      const data = signUpSchema.parse({
+        name: formData.get("name"),
         email: formData.get("email"),
         password: formData.get("password"),
       });
 
-      const response = await api.post("/sessions", data);
-      auth.save(response.data);
+      await api.post("/users", data);
+      navigate("/");
     } catch (error) {
       console.error(error);
 
@@ -43,7 +44,7 @@ export function SignIn() {
 
       return {
         message:
-          "Ocorreu um erro ao tentar fazer login. Tente novamente mais tarde.",
+          "Ocorreu um erro ao tentar cadastrar. Tente novamente mais tarde.",
       };
     }
   }
@@ -53,14 +54,21 @@ export function SignIn() {
       <div className="w-full bg-white border border-gray-500 rounded-[10px] p-7 flex flex-col gap-8">
         <div className="flex flex-col gap-0.5 w-full">
           <h2 className="text-lg font-bold text-gray-200 leading-[140%]">
-            Acesse o portal
+            Crie sua conta
           </h2>
           <p className="text-xs font-normal text-gray-300 leading-[140%]">
-            Entre usando seu e-mail e senha cadastrados
+            Informe seu nome, e-mail e senha
           </p>
         </div>
 
         <form action={formAction} className="w-full flex flex-col gap-4">
+          <Input
+            name="name"
+            required
+            legend="Nome"
+            type="text"
+            placeholder="Digite o nome completo"
+          />
           <Input
             name="email"
             required
@@ -74,6 +82,7 @@ export function SignIn() {
             legend="Senha"
             type="password"
             placeholder="Digite sua senha"
+            helperText="Mínimo de 6 dígitos"
           />
 
           {state?.message && (
@@ -83,7 +92,7 @@ export function SignIn() {
           )}
 
           <Button type="submit" isLoading={isLoading} className="w-full mt-2">
-            Entrar
+            Cadastrar
           </Button>
         </form>
       </div>
@@ -91,18 +100,18 @@ export function SignIn() {
       <div className="w-full bg-white border border-gray-500 rounded-[10px] p-7 flex flex-col gap-5">
         <div className="flex flex-col gap-0.5 w-full">
           <h3 className="text-base font-bold text-gray-200 leading-[140%]">
-            Ainda não tem uma conta?
+            Já tem uma conta?
           </h3>
           <p className="text-xs font-normal text-gray-300 leading-[140%]">
-            Cadastre agora mesmo
+            Entre agora mesmo
           </p>
         </div>
 
         <Link
-          to="/signup"
+          to="/"
           className="w-full h-10 bg-gray-500 hover:bg-gray-400 text-gray-200 font-bold text-sm rounded-[5px] flex items-center justify-center transition ease-linear"
         >
-          Criar conta
+          Acessar conta
         </Link>
       </div>
     </div>

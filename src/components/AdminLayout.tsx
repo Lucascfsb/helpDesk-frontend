@@ -175,7 +175,7 @@ export function AdminLayout() {
 
       {/* Área de Conteúdo Principal */}
       <div className="flex-1 min-w-0 flex flex-col md:pt-3">
-        <main className="flex-1 w-full bg-white rounded-t-4xl md:rounded-t-none md:rounded-tl-[20px] px-6 py-8 md:px-12 md:py-10 shadow-2xl overflow-y-auto">
+        <main className="flex-1 w-full bg-gray-600 rounded-t-4xl md:rounded-t-none md:rounded-tl-[20px] px-6 py-7 md:pt-13 md:px-12 md:pb-12 shadow-2xl overflow-y-auto">
           <div className="w-full max-w-6xl mx-auto">
             <Outlet />
           </div>
