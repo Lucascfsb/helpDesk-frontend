@@ -6,6 +6,7 @@ import { TicketDetails } from "../pages/AdminPages/TicketPages/TicketDetails";
 import { NotFound } from "../pages/NotFound";
 import { Technicians } from "../pages/AdminPages/TechniciansPages/Technicians";
 import { TechnicianProfile } from "../pages/AdminPages/TechniciansPages/TechnicianProfile";
+import { Customers } from "../pages/AdminPages/CustomerPages/Customers";
 
 export function AdminRoutes() {
   return (
@@ -17,12 +18,7 @@ export function AdminRoutes() {
         <Route path="/tecnicos" element={<Technicians />} />
         <Route path="/tecnicos/novo" element={<TechnicianProfile />} />
         <Route path="/tecnicos/:id" element={<TechnicianProfile />} />
-        <Route
-          path="/clientes"
-          element={
-            <h1 className="text-xl font-bold text-blue-dark">Clientes</h1>
-          }
-        />
+        <Route path="/clientes" element={<Customers />} />
         <Route
           path="/servicos"
           element={
