@@ -7,6 +7,7 @@ import { NotFound } from "../pages/NotFound";
 import { Technicians } from "../pages/AdminPages/TechniciansPages/Technicians";
 import { TechnicianProfile } from "../pages/AdminPages/TechniciansPages/TechnicianProfile";
 import { Customers } from "../pages/AdminPages/CustomerPages/Customers";
+import { Services } from "../pages/AdminPages/ServicesPages/Services";
 
 export function AdminRoutes() {
   return (
@@ -19,12 +20,7 @@ export function AdminRoutes() {
         <Route path="/tecnicos/novo" element={<TechnicianProfile />} />
         <Route path="/tecnicos/:id" element={<TechnicianProfile />} />
         <Route path="/clientes" element={<Customers />} />
-        <Route
-          path="/servicos"
-          element={
-            <h1 className="text-xl font-bold text-blue-dark">Serviços</h1>
-          }
-        />
+        <Route path="/servicos" element={<Services />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />

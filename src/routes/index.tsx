@@ -11,13 +11,13 @@ export function AppRoutes() {
   const { session, isLoading } = useAuth();
 
   function renderRoutes() {
-    // if (!session) {
-    //   return <AuthRoutes />;
-    // }
+    if (!session) {
+      return <AuthRoutes />;
+    }
 
-    // if (session.user.role === "ADMIN") {
-    //   return <AdminRoutes />;
-    // }
+    if (session.user.role === "ADMIN") {
+      return <AdminRoutes />;
+    }
 
     return <AdminRoutes />;
   }
