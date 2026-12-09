@@ -1,9 +1,19 @@
 import { useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { NavLink, Outlet, useNavigate } from "react-router";
 import type { LucideIcon } from "lucide-react";
-import { ClipboardList, Users, Briefcase, Wrench, Menu, X } from "lucide-react";
+import {
+  Briefcase,
+  ClipboardList,
+  LogOut,
+  Menu,
+  Users,
+  Wrench,
+  X,
+} from "lucide-react";
 
 import logoIconSvg from "../assets/iconLight.svg";
+import { api } from "../services/api";
+import { getInitials } from "../utils/formatters";
 import { Button } from "./Button";
 
 interface NavItem {
@@ -12,12 +22,43 @@ interface NavItem {
   icon: LucideIcon;
 }
 
+interface LoggedUser {
+  name: string;
+  email: string;
+  avatarUrl?: string | null;
+}
+
 const NAV_ITEMS: NavItem[] = [
   { to: "/chamados", label: "Chamados", icon: ClipboardList },
   { to: "/tecnicos", label: "Técnicos", icon: Users },
   { to: "/clientes", label: "Clientes", icon: Briefcase },
   { to: "/servicos", label: "Serviços", icon: Wrench },
 ];
+
+function getStoredUser(): LoggedUser {
+  try {
+    const raw =
+      localStorage.getItem("@helpdesk:user") ?? localStorage.getItem("user");
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<LoggedUser>;
+      if (parsed.name && parsed.email) {
+        return {
+          name: parsed.name,
+          email: parsed.email,
+          avatarUrl: parsed.avatarUrl ?? null,
+        };
+      }
+    }
+  } catch {
+    // Ignora falha de parse
+  }
+
+  return {
+    name: "Usuário Adm",
+    email: "user.adm@test.com",
+    avatarUrl: null,
+  };
+}
 
 function AdminNavLink({
   item: { to, label, icon: Icon },
@@ -67,13 +108,13 @@ function UserAvatar({
 }: {
   name?: string;
   initials?: string;
-  avatarUrl?: string;
+  avatarUrl?: string | null;
 }) {
   const [imgError, setImgError] = useState(false);
 
   const showImage = Boolean(avatarUrl) && !imgError;
 
-  if (showImage) {
+  if (showImage && avatarUrl) {
     return (
       <img
         src={avatarUrl}
@@ -94,24 +135,63 @@ function UserAvatar({
   );
 }
 
-function AdminUserFooter() {
+function AdminUserFooter({
+  user,
+  onLogout,
+}: {
+  user: LoggedUser;
+  onLogout: () => void;
+}) {
+  const initials = getInitials(user.name, "UA");
+
   return (
-    <div className="flex items-center gap-3 px-2 pt-4 border-t border-gray-200">
-      <UserAvatar initials="UA" />
-      <div className="flex flex-col min-w-0">
-        <span className="text-sm font-medium text-white truncate">
-          Usuário Adm
-        </span>
-        <span className="text-xs text-gray-400 truncate">
-          user.adm@test.com
-        </span>
+    <div className="pt-4 border-t border-gray-200 px-2 flex flex-col gap-3">
+      {/* Bloco estático do usuário */}
+      <div className="flex items-center gap-3">
+        <UserAvatar
+          name={user.name}
+          initials={initials}
+          avatarUrl={user.avatarUrl}
+        />
+        <div className="flex flex-col min-w-0">
+          <span className="text-sm font-medium text-white truncate">
+            {user.name}
+          </span>
+          <span className="text-xs text-gray-400 truncate">{user.email}</span>
+        </div>
       </div>
+
+      {/* Botão Sair logo abaixo */}
+      <button
+        type="button"
+        onClick={onLogout}
+        className="flex items-center gap-2.5 px-2 py-2 rounded-lg text-sm font-medium text-feedback-danger hover:bg-gray-200 transition-colors cursor-pointer w-fit"
+      >
+        <LogOut size={16} />
+        <span>Sair</span>
+      </button>
     </div>
   );
 }
 
 export function AdminLayout() {
+  const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const user = getStoredUser();
+  const userInitials = getInitials(user.name, "UA");
+
+  function handleLogout() {
+    localStorage.removeItem("@helpdesk:token");
+    localStorage.removeItem("@helpdesk:user");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("role");
+
+    delete api.defaults.headers.common.Authorization;
+
+    setIsMobileMenuOpen(false);
+    navigate("/", { replace: true });
+  }
 
   return (
     <div className="min-h-screen w-full flex flex-col md:flex-row bg-gray-100 overflow-hidden">
@@ -131,14 +211,11 @@ export function AdminLayout() {
           <AdminBrand />
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-          aria-label="Perfil do administrador"
-          className="rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-base"
-        >
-          <UserAvatar initials="UA" />
-        </button>
+        <UserAvatar
+          name={user.name}
+          initials={userInitials}
+          avatarUrl={user.avatarUrl}
+        />
       </header>
 
       {/* Menu Mobile Expansível */}
@@ -154,7 +231,7 @@ export function AdminLayout() {
             ))}
           </nav>
 
-          <AdminUserFooter />
+          <AdminUserFooter user={user} onLogout={handleLogout} />
         </div>
       )}
 
@@ -170,7 +247,7 @@ export function AdminLayout() {
           </nav>
         </div>
 
-        <AdminUserFooter />
+        <AdminUserFooter user={user} onLogout={handleLogout} />
       </aside>
 
       {/* Área de Conteúdo Principal */}

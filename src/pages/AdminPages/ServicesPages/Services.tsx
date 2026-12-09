@@ -6,37 +6,6 @@ import type { ServiceItem } from "../../../types/service";
 import { formatCurrency } from "../../../utils/formatters";
 import { Button } from "../../../components/Button";
 
-const MOCK_SERVICES: ServiceItem[] = [
-  {
-    id: "srv-1",
-    title: "Instalação de Rede",
-    category: "Geral",
-    price: "180.00",
-    isActive: true,
-  },
-  {
-    id: "srv-2",
-    title: "Recuperação de Dados",
-    category: "Geral",
-    price: "200.00",
-    isActive: false,
-  },
-  {
-    id: "srv-3",
-    title: "Manutenção de Hardware",
-    category: "Geral",
-    price: "150.00",
-    isActive: true,
-  },
-  {
-    id: "srv-4",
-    title: "Suporte de Software",
-    category: "Geral",
-    price: "200.00",
-    isActive: true,
-  },
-];
-
 function getCurrentUserRole(): string {
   try {
     const rawUser =
@@ -114,21 +83,22 @@ export function Services() {
 
   useEffect(() => {
     async function loadServices() {
+      setIsLoading(true);
+      setPageError(null);
+
       try {
         const response = await api.get<ServiceItem[]>("/services", {
           params: { includeInactive: true },
         });
         setServices(response.data);
-      } catch (error) {
+      } catch {
         try {
           const fallbackResponse = await api.get<ServiceItem[]>("/services");
           setServices(fallbackResponse.data);
-        } catch {
-          console.warn(
-            "Usando serviços de exemplo enquanto API não responde:",
-            error,
-          );
-          setServices(MOCK_SERVICES);
+        } catch (error) {
+          console.error("Erro ao carregar serviços:", error);
+          setServices([]);
+          setPageError("Não foi possível carregar os serviços.");
         }
       } finally {
         setIsLoading(false);

@@ -12,42 +12,10 @@ import type { Customer } from "../../../types/customer";
 import { getInitials } from "../../../utils/formatters";
 import { Button } from "../../../components/Button";
 
-const MOCK_CUSTOMERS: Customer[] = [
-  {
-    id: "cust-1",
-    name: "André Costa",
-    email: "andre.costa@client.com",
-    avatarUrl: null,
-  },
-  {
-    id: "cust-2",
-    name: "Julia Maria",
-    email: "julia.maria@client.com",
-    avatarUrl: null,
-  },
-  {
-    id: "cust-3",
-    name: "Aline Souza",
-    email: "aline.souza@client.com",
-    avatarUrl: null,
-  },
-  {
-    id: "cust-4",
-    name: "Marcelo Andrade",
-    email: "marcelo.andrade@client.com",
-    avatarUrl: null,
-  },
-  {
-    id: "cust-5",
-    name: "Suzane Moura",
-    email: "suzane.moura@client.com",
-    avatarUrl: null,
-  },
-];
-
 export function Customers() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Estado do modal de edição
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
@@ -68,15 +36,16 @@ export function Customers() {
 
   useEffect(() => {
     async function loadCustomers() {
+      setIsLoading(true);
+      setLoadError(null);
+
       try {
         const response = await api.get<Customer[]>("/customers");
         setCustomers(response.data);
       } catch (error) {
-        console.warn(
-          "Usando clientes de exemplo enquanto API não responde:",
-          error,
-        );
-        setCustomers(MOCK_CUSTOMERS);
+        console.error("Erro ao carregar clientes:", error);
+        setCustomers([]);
+        setLoadError("Não foi possível carregar os clientes.");
       } finally {
         setIsLoading(false);
       }
@@ -136,7 +105,7 @@ export function Customers() {
         email: editEmail.trim(),
       };
 
-      const infoResponse = await api.patch<Customer>(
+      const infoResponse = await api.put<Customer>(
         `/customers/${editingCustomer.id}`,
         {
           name: editName.trim(),
@@ -231,6 +200,15 @@ export function Customers() {
                     className="py-10 text-center text-gray-400 text-sm"
                   >
                     Carregando clientes...
+                  </td>
+                </tr>
+              ) : loadError ? (
+                <tr>
+                  <td
+                    colSpan={3}
+                    className="py-10 text-center text-feedback-danger text-sm"
+                  >
+                    {loadError}
                   </td>
                 </tr>
               ) : customers.length === 0 ? (

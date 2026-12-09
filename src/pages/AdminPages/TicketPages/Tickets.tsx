@@ -14,131 +14,25 @@ import {
 import { Button } from "../../../components/Button";
 import { TicketStatusBadge } from "../../../components/TicketStatusBadge";
 
-const MOCK_TICKETS: Ticket[] = [
-  {
-    id: "00003",
-    code: 3,
-    title: "Rede lenta",
-    description: "Conexão oscilando e com alta latência nas estações do setor.",
-    status: "OPEN",
-    createdAt: "2025-04-13T18:00:00.000Z",
-    updatedAt: "2025-04-13T20:56:00.000Z",
-    customer: { id: "c1", name: "André Costa", email: "andre@test.com" },
-    technician: {
-      id: "t1",
-      name: "Carlos Silva",
-      email: "carlos.silva@test.com",
-    },
-    services: [
-      {
-        price: 180,
-        service: { id: "s1", title: "Instalação de Rede", price: 180 },
-      },
-    ],
-  },
-  {
-    id: "00004",
-    code: 4,
-    title: "Backup não está funcionando",
-    description:
-      "O sistema de backup automático parou de funcionar. Última execução bem-sucedida foi há uma semana.",
-    status: "OPEN",
-    createdAt: "2025-04-12T09:12:00.000Z",
-    updatedAt: "2025-04-12T15:20:00.000Z",
-    customer: { id: "c1", name: "André Costa", email: "andre@test.com" },
-    technician: {
-      id: "t1",
-      name: "Carlos Silva",
-      email: "carlos.silva@test.com",
-    },
-    services: [
-      {
-        price: 200,
-        service: { id: "s2", title: "Recuperação de Dados", price: 200 },
-      },
-      {
-        price: 120,
-        service: { id: "s5", title: "Assinatura de backup", price: 120 },
-      },
-      {
-        price: 75,
-        service: { id: "s6", title: "Formatação do PC", price: 75 },
-      },
-    ],
-  },
-  {
-    id: "00001",
-    code: 1,
-    title: "Computador não liga",
-    description: "Equipamento não dá sinal de energia ao pressionar o botão.",
-    status: "IN_PROGRESS",
-    createdAt: "2025-04-12T08:30:00.000Z",
-    updatedAt: "2025-04-12T09:01:00.000Z",
-    customer: { id: "c2", name: "Aline Souza", email: "aline@test.com" },
-    technician: {
-      id: "t1",
-      name: "Carlos Silva",
-      email: "carlos.silva@test.com",
-    },
-    services: [
-      {
-        price: 150,
-        service: { id: "s3", title: "Manutenção de Hardware", price: 150 },
-      },
-    ],
-  },
-  {
-    id: "00002",
-    code: 2,
-    title: "Instalação de software de gestão",
-    description: "Instalação e configuração inicial do ERP.",
-    status: "CLOSED",
-    createdAt: "2025-04-10T09:00:00.000Z",
-    updatedAt: "2025-04-10T10:15:00.000Z",
-    customer: { id: "c3", name: "Julia Maria", email: "julia@test.com" },
-    technician: { id: "t2", name: "Ana Oliveira", email: "ana@test.com" },
-    services: [
-      {
-        price: 200,
-        service: { id: "s4", title: "Suporte de Software", price: 200 },
-      },
-    ],
-  },
-  {
-    id: "00005",
-    code: 5,
-    title: "Meu fone não conecta no computador",
-    description: "Driver de áudio Bluetooth não reconhece o headset.",
-    status: "CLOSED",
-    createdAt: "2025-04-11T14:00:00.000Z",
-    updatedAt: "2025-04-11T15:16:00.000Z",
-    customer: { id: "c4", name: "Suzane Moura", email: "suzane@test.com" },
-    technician: { id: "t2", name: "Ana Oliveira", email: "ana@test.com" },
-    services: [
-      {
-        price: 80,
-        service: { id: "s4", title: "Suporte de Software", price: 80 },
-      },
-    ],
-  },
-];
-
 export function Tickets() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchTickets() {
+      setIsLoading(true);
+      setLoadError(null);
+
       try {
         const response = await api.get<Ticket[]>("/tickets");
         setTickets(response.data);
       } catch (error) {
-        console.warn(
-          "Usando lista de exemplo enquanto API não responde:",
-          error,
-        );
-        setTickets(MOCK_TICKETS);
+        console.error("Erro ao carregar chamados:", error);
+        setTickets([]);
+        setLoadError("Não foi possível carregar os chamados.");
       } finally {
         setIsLoading(false);
       }

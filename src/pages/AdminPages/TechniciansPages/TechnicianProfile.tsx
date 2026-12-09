@@ -95,12 +95,12 @@ export function TechnicianProfile() {
           setEmail(found.email);
           setAvatarUrl(found.avatarUrl);
           setSelectedHours(sortHours(found.availableHours ?? []));
+        } else {
+          setFeedbackError("Técnico não encontrado.");
         }
       } catch (error) {
-        console.warn(
-          "Não foi possível carregar dados do técnico na API:",
-          error,
-        );
+        console.error("Erro ao carregar dados do técnico:", error);
+        setFeedbackError("Não foi possível carregar os dados do técnico.");
       }
     }
 

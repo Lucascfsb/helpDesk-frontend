@@ -26,7 +26,7 @@ export function SignUp() {
         password: formData.get("password"),
       });
 
-      await api.post("/users", data);
+      await api.post("/customers", data);
       navigate("/");
     } catch (error) {
       console.error(error);

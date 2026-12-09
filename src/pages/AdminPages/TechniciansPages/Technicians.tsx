@@ -8,61 +8,6 @@ import { getInitials } from "../../../utils/formatters";
 import { sortHours } from "../../../utils/availability";
 import { Button } from "../../../components/Button";
 
-const MOCK_TECHNICIANS: Technician[] = [
-  {
-    id: "tech-1",
-    name: "Carlos Silva",
-    email: "carlos.silva@test.com",
-    availableHours: [
-      "08:00",
-      "09:00",
-      "10:00",
-      "11:00",
-      "14:00",
-      "15:00",
-      "16:00",
-      "17:00",
-    ],
-  },
-  {
-    id: "tech-2",
-    name: "Ana Oliveira",
-    email: "ana.oliveira@test.com",
-    availableHours: ["13:00", "14:00", "15:00", "16:00"],
-  },
-  {
-    id: "tech-3",
-    name: "Cíntia Lúcia",
-    email: "cintia.lucia@test.com",
-    availableHours: [
-      "08:00",
-      "09:00",
-      "14:00",
-      "15:00",
-      "18:00",
-      "19:00",
-      "20:00",
-      "21:00",
-    ],
-  },
-  {
-    id: "tech-4",
-    name: "Marcos Alves",
-    email: "marcos.alves@test.com",
-    availableHours: [
-      "07:00",
-      "09:00",
-      "11:00",
-      "15:00",
-      "16:00",
-      "17:00",
-      "18:00",
-      "19:00",
-      "20:00",
-    ],
-  },
-];
-
 function AvailabilityPills({ hours }: { hours: string[] }) {
   const ordered = sortHours(hours);
   const visible = ordered.slice(0, 4);
@@ -94,19 +39,22 @@ function AvailabilityPills({ hours }: { hours: string[] }) {
 export function Technicians() {
   const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
     async function loadTechnicians() {
+      setIsLoading(true);
+      setLoadError(null);
+
       try {
         const response = await api.get<Technician[]>("/technicians");
         setTechnicians(response.data);
       } catch (error) {
-        console.warn(
-          "Usando técnicos de exemplo enquanto API não responde:",
-          error,
-        );
-        setTechnicians(MOCK_TECHNICIANS);
+        console.error("Erro ao carregar técnicos:", error);
+        setTechnicians([]);
+        setLoadError("Não foi possível carregar os técnicos.");
       } finally {
         setIsLoading(false);
       }
