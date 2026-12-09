@@ -1,10 +1,25 @@
-import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
+import { type ChangeEvent, type SubmitEvent, useEffect, useState } from "react";
 import { Ban, CircleCheck, Pencil, Plus, RotateCcw, X } from "lucide-react";
 
 import { api } from "../../../services/api";
 import type { ServiceItem } from "../../../types/service";
 import { formatCurrency } from "../../../utils/formatters";
 import { Button } from "../../../components/Button";
+import { Select, type SelectOption } from "../../../components/Select";
+
+const SERVICE_CATEGORIES: SelectOption[] = [
+  { value: "Hardware", label: "Hardware" },
+  { value: "Software", label: "Software" },
+  { value: "Redes", label: "Redes" },
+  { value: "Suporte / Acesso", label: "Suporte / Acesso" },
+  { value: "Periféricos", label: "Periféricos" },
+  { value: "Segurança", label: "Segurança" },
+  {
+    value: "Infraestrutura / Servidores",
+    label: "Infraestrutura / Servidores",
+  },
+  { value: "Manutenção / Instalação", label: "Manutenção / Instalação" },
+];
 
 function getCurrentUserRole(): string {
   try {
@@ -74,6 +89,7 @@ export function Services() {
     null,
   );
   const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("");
   const [priceInput, setPriceInput] = useState("0,00");
   const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
@@ -111,6 +127,7 @@ export function Services() {
   function openCreateModal() {
     setEditingService(null);
     setTitle("");
+    setCategory("");
     setPriceInput("0,00");
     setModalError(null);
     setIsModalOpen(true);
@@ -119,6 +136,7 @@ export function Services() {
   function openEditModal(service: ServiceItem) {
     setEditingService(service);
     setTitle(service.title);
+    setCategory(service.category ?? "");
     setPriceInput(formatPriceInputFromNumber(service.price));
     setModalError(null);
     setIsModalOpen(true);
@@ -135,7 +153,13 @@ export function Services() {
     setPriceInput(handleCurrencyInput(event.target.value));
   }
 
-  async function handleSaveService(event: FormEvent) {
+  // Garante que se um registro antigo tiver outra categoria no banco, ela também apareça no Select
+  const categoryOptions: SelectOption[] =
+    category && !SERVICE_CATEGORIES.some((opt) => opt.value === category)
+      ? [{ value: category, label: category }, ...SERVICE_CATEGORIES]
+      : SERVICE_CATEGORIES;
+
+  async function handleSaveService(event: SubmitEvent) {
     event.preventDefault();
     setModalError(null);
 
@@ -143,6 +167,11 @@ export function Services() {
 
     if (!title.trim()) {
       setModalError("Informe o título do serviço.");
+      return;
+    }
+
+    if (!category.trim()) {
+      setModalError("Selecione a categoria do serviço.");
       return;
     }
 
@@ -154,24 +183,31 @@ export function Services() {
     setIsSaving(true);
     try {
       if (editingService) {
-        const response = await api.patch<ServiceItem>(
+        const response = await api.put<ServiceItem>(
           `/services/${editingService.id}`,
           {
             title: title.trim(),
+            category: category.trim(),
             price: parsedPrice,
           },
         );
         setServices((prev) =>
           prev.map((item) =>
             item.id === editingService.id
-              ? { ...item, ...response.data }
+              ? {
+                  ...item,
+                  ...response.data,
+                  title: title.trim(),
+                  category: category.trim(),
+                  price: parsedPrice,
+                }
               : item,
           ),
         );
       } else {
         const response = await api.post<ServiceItem>("/services", {
           title: title.trim(),
-          category: "Geral",
+          category: category.trim(),
           price: parsedPrice,
         });
         setServices((prev) => [...prev, response.data]);
@@ -206,12 +242,9 @@ export function Services() {
           ),
         );
       } else {
-        const response = await api.patch<ServiceItem>(
-          `/services/${service.id}`,
-          {
-            isActive: true,
-          },
-        );
+        const response = await api.put<ServiceItem>(`/services/${service.id}`, {
+          isActive: true,
+        });
         setServices((prev) =>
           prev.map((item) =>
             item.id === service.id
@@ -264,6 +297,9 @@ export function Services() {
             <thead>
               <tr className="border-b border-gray-500 text-xs font-bold text-gray-400">
                 <th className="py-3.5 pl-4 pr-2 md:pl-6 md:pr-3">Título</th>
+                <th className="hidden sm:table-cell py-3.5 px-2 md:px-3 whitespace-nowrap">
+                  Categoria
+                </th>
                 <th className="py-3.5 px-2 md:px-3 whitespace-nowrap">Valor</th>
                 <th className="py-3.5 px-2 md:px-3 whitespace-nowrap">
                   Status
@@ -278,7 +314,7 @@ export function Services() {
               {isLoading ? (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={5}
                     className="py-10 text-center text-gray-400 text-sm"
                   >
                     Carregando serviços...
@@ -287,7 +323,7 @@ export function Services() {
               ) : services.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={4}
+                    colSpan={5}
                     className="py-10 text-center text-gray-400 text-sm"
                   >
                     Nenhum serviço cadastrado. Clique em Novo para cadastrar.
@@ -305,6 +341,10 @@ export function Services() {
                     >
                       <td className="py-3.5 pl-4 pr-2 md:pl-6 md:pr-3 font-bold text-sm text-gray-200 max-w-32 sm:max-w-xs truncate">
                         {service.title}
+                      </td>
+
+                      <td className="hidden sm:table-cell py-3.5 px-2 md:px-3 text-sm text-gray-300 whitespace-nowrap">
+                        {service.category || "—"}
                       </td>
 
                       <td className="py-3.5 px-2 md:px-3 text-sm text-gray-200 whitespace-nowrap">
@@ -387,7 +427,7 @@ export function Services() {
           onClick={closeModal}
         >
           <div
-            className="w-full max-w-md bg-white rounded-[10px] border border-gray-500 shadow-xl overflow-hidden"
+            className="w-full max-w-md bg-white rounded-[10px] border border-gray-500 shadow-xl overflow-visible"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-500">
@@ -437,6 +477,14 @@ export function Services() {
                   className="w-full pb-2 border-b border-gray-500 text-sm text-gray-200 placeholder:text-gray-400 focus:outline-none focus:border-blue-dark bg-transparent"
                 />
               </div>
+
+              <Select
+                label="Categoria"
+                value={category}
+                onChange={setCategory}
+                options={categoryOptions}
+                placeholder="Selecione uma categoria"
+              />
 
               <div className="flex flex-col gap-1.5">
                 <label
