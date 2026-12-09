@@ -133,7 +133,7 @@ export function TechnicianProfile() {
     setIsSaving(true);
     try {
       if (isEditing && id) {
-        await api.patch(`/technicians/${id}`, {
+        await api.put(`/technicians/${id}`, {
           name: name.trim(),
           email: email.trim(),
         });
