@@ -66,7 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(`${LOCAL_STORAGE_KEY}:token`);
     delete api.defaults.headers.common["Authorization"];
     setSession(null);
-    window.location.assign("/login");
+    window.location.assign("/");
   }
 
   return (

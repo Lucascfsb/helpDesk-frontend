@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 
-import logoImg from "../assets/Logo_IconDark.svg";
+import logoImg from "../assets/iconDark.svg";
 import { api } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import type { Technician } from "../types/technician";
