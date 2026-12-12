@@ -5,6 +5,7 @@ import { useAuth } from "../hooks/useAuth";
 import { AuthRoutes } from "./AuthRoutes";
 import { AdminRoutes } from "./AdminRoutes";
 import { TechnicianRoutes } from "./TechnicianRoutes";
+import { CustomerRoutes } from "./CustomerRoutes";
 
 import { Loading } from "../components/Loading";
 
@@ -21,8 +22,10 @@ export function AppRoutes() {
         return <AdminRoutes />;
       case "TECHNICIAN":
         return <TechnicianRoutes />;
+      case "CUSTOMER":
+        return <CustomerRoutes />;
       default:
-        return <AdminRoutes />;
+        return <AuthRoutes />;
     }
   }
 
