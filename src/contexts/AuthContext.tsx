@@ -6,7 +6,7 @@ export type User = {
   id: string;
   name: string;
   email: string;
-  role: "ADMIN" | "TECNICO" | "CLIENTE";
+  role: "ADMIN" | "TECHNICIAN" | "CUSTOMER";
 };
 
 export type UserAPIResponse = {

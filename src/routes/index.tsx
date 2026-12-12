@@ -4,6 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 
 import { AuthRoutes } from "./AuthRoutes";
 import { AdminRoutes } from "./AdminRoutes";
+import { TechnicianRoutes } from "./TechnicianRoutes";
 
 import { Loading } from "../components/Loading";
 
@@ -15,11 +16,14 @@ export function AppRoutes() {
       return <AuthRoutes />;
     }
 
-    if (session.user.role === "ADMIN") {
-      return <AdminRoutes />;
+    switch (session.user.role) {
+      case "ADMIN":
+        return <AdminRoutes />;
+      case "TECHNICIAN":
+        return <TechnicianRoutes />;
+      default:
+        return <AdminRoutes />; // trocar por <CustomerRoutes /> na próxima etapa
     }
-
-    return <AdminRoutes />;
   }
 
   if (isLoading) {
