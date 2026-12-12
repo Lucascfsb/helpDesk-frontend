@@ -22,7 +22,7 @@ export function AppRoutes() {
       case "TECHNICIAN":
         return <TechnicianRoutes />;
       default:
-        return <AdminRoutes />; // trocar por <CustomerRoutes /> na próxima etapa
+        return <AdminRoutes />;
     }
   }
 

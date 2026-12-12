@@ -15,6 +15,7 @@ import logoIconSvg from "../assets/iconLight.svg";
 import { api } from "../services/api";
 import { getInitials } from "../utils/formatters";
 import { Button } from "./Button";
+import { useAuth } from "../hooks/useAuth";
 
 interface NavItem {
   to: string;
@@ -176,11 +177,13 @@ function AdminUserFooter({
 
 export function AdminLayout() {
   const navigate = useNavigate();
+  const { remove } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const user = getStoredUser();
   const userInitials = getInitials(user.name, "UA");
 
   function handleLogout() {
+    remove();
     localStorage.removeItem("@helpdesk:token");
     localStorage.removeItem("@helpdesk:user");
     localStorage.removeItem("token");

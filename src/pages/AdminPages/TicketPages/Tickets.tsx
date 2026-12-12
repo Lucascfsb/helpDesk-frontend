@@ -16,12 +16,17 @@ import { TicketStatusBadge } from "../../../components/TicketStatusBadge";
 
 export function Tickets() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const hasAuth = Boolean(api.defaults.headers.common.Authorization);
+  const [isLoading, setIsLoading] = useState(hasAuth);
 
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!api.defaults.headers.common.Authorization) {
+      return;
+    }
+
     async function fetchTickets() {
       setIsLoading(true);
       setLoadError(null);
