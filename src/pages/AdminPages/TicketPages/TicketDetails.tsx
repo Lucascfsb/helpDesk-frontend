@@ -52,7 +52,6 @@ export function TicketDetails() {
       setTicket((prev) => (prev ? { ...prev, status: newStatus } : prev));
     } catch (error) {
       console.error("Erro ao atualizar status:", error);
-      // Atualiza localmente mesmo se o endpoint ainda estiver em ajuste
       setTicket((prev) => (prev ? { ...prev, status: newStatus } : prev));
     } finally {
       setIsUpdatingStatus(false);

@@ -1,14 +1,6 @@
-import { type SubmitEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
-import {
-  ArrowLeft,
-  CircleCheck,
-  Clock,
-  HelpCircle,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react";
+import { ArrowLeft, CircleCheck, Clock, Plus, X } from "lucide-react";
 
 import { api } from "../../services/api";
 import type { ServiceItem } from "../../types/service";
@@ -22,32 +14,12 @@ import {
 } from "../../utils/ticketHelpers";
 import { Button } from "../../components/Button";
 import { Select, type SelectOption } from "../../components/Select";
+import { TicketStatusBadge } from "../../components/TicketStatusBadge";
 
-function DetailStatusBadge({ status }: { status: TicketStatus }) {
-  if (status === "IN_PROGRESS") {
-    return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-feedback-progress/15 text-feedback-progress text-xs font-bold">
-        <Clock size={13} strokeWidth={2.3} />
-        <span>Em atendimento</span>
-      </span>
-    );
-  }
-
-  if (status === "OPEN") {
-    return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-feedback-open/15 text-feedback-open text-xs font-bold">
-        <HelpCircle size={13} strokeWidth={2.3} />
-        <span>Aberto</span>
-      </span>
-    );
-  }
-
-  return (
-    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-feedback-done/15 text-feedback-done text-xs font-bold">
-      <CircleCheck size={13} strokeWidth={2.3} />
-      <span>Encerrado</span>
-    </span>
-  );
+function extractApiError(error: unknown, fallback: string): string {
+  const message = (error as { response?: { data?: { message?: string } } })
+    ?.response?.data?.message;
+  return message || fallback;
 }
 
 export function TechnicianTicketDetails() {
@@ -76,25 +48,24 @@ export function TechnicianTicketDetails() {
     async function loadTicketAndServices() {
       setPageError(null);
       try {
-        const [ticketsResponse, servicesResponse] = await Promise.all([
-          api.get<TechnicianTicket[]>("/tickets"),
+        const [ticketResponse, servicesResponse] = await Promise.all([
+          api.get<TechnicianTicket>(`/tickets/${id}`),
           api.get<ServiceItem[]>("/services"),
         ]);
 
-        const found = ticketsResponse.data.find((item) => item.id === id);
-        if (found) {
-          setTicket(found);
-        } else if (!initialTicket) {
-          setPageError("Chamado não encontrado.");
-        }
-
+        setTicket(ticketResponse.data);
         setAvailableServices(
           servicesResponse.data.filter((srv) => srv.isActive !== false),
         );
       } catch (error) {
         console.error("Erro ao carregar detalhes do chamado:", error);
         if (!initialTicket) {
-          setPageError("Não foi possível carregar os detalhes do chamado.");
+          setPageError(
+            extractApiError(
+              error,
+              "Não foi possível carregar os detalhes do chamado.",
+            ),
+          );
         }
       } finally {
         setIsLoading(false);
@@ -105,7 +76,7 @@ export function TechnicianTicketDetails() {
   }, [id, initialTicket]);
 
   async function handleStatusUpdate(nextStatus: TicketStatus) {
-    if (!ticket) return;
+    if (!ticket || ticket.status === "CLOSED") return;
 
     setIsUpdatingStatus(true);
     setPageError(null);
@@ -116,11 +87,25 @@ export function TechnicianTicketDetails() {
       );
 
       setTicket((prev) =>
-        prev ? { ...prev, ...response.data, status: nextStatus } : prev,
+        prev
+          ? {
+              ...prev,
+              ...response.data,
+              status: nextStatus,
+              customer: response.data.customer ?? prev.customer,
+              technician: response.data.technician ?? prev.technician,
+              services: response.data.services ?? prev.services,
+            }
+          : prev,
       );
     } catch (error) {
       console.error("Erro ao alterar status:", error);
-      setPageError("Não foi possível atualizar o status do chamado.");
+      setPageError(
+        extractApiError(
+          error,
+          "Não foi possível atualizar o status do chamado.",
+        ),
+      );
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -139,9 +124,9 @@ export function TechnicianTicketDetails() {
     setModalError(null);
   }
 
-  async function handleAddAdditionalService(event: SubmitEvent) {
+  async function handleAddAdditionalService(event: FormEvent) {
     event.preventDefault();
-    if (!ticket) return;
+    if (!ticket || ticket.status === "CLOSED") return;
 
     setModalError(null);
 
@@ -172,7 +157,10 @@ export function TechnicianTicketDetails() {
     } catch (error) {
       console.error("Erro ao adicionar serviço ao chamado:", error);
       setModalError(
-        "Não foi possível adicionar o serviço agora. Tente novamente.",
+        extractApiError(
+          error,
+          "Não foi possível adicionar o serviço agora. Tente novamente.",
+        ),
       );
     } finally {
       setIsAddingService(false);
@@ -226,12 +214,22 @@ export function TechnicianTicketDetails() {
   const technicianEmail = ticket.technician?.email ?? "";
   const technicianAvatar = ticket.technician?.avatarUrl;
 
-  const serviceOptions: SelectOption[] = availableServices.map((srv) => ({
+  const linkedServiceIds = new Set(
+    (ticket.services ?? []).map(
+      (entry) => entry.serviceId ?? entry.service?.id,
+    ),
+  );
+
+  const selectableServices = availableServices.filter(
+    (srv) => !linkedServiceIds.has(srv.id),
+  );
+
+  const serviceOptions: SelectOption[] = selectableServices.map((srv) => ({
     value: srv.id,
-    label: srv.title,
+    label: `${srv.title} — ${formatCurrency(srv.price)}`,
   }));
 
-  const selectedServiceObj = availableServices.find(
+  const selectedServiceObj = selectableServices.find(
     (srv) => srv.id === selectedServiceId,
   );
 
@@ -292,18 +290,16 @@ export function TechnicianTicketDetails() {
         </div>
       )}
 
-      {/* Grid Principal: Esquerda (Detalhes + Adicionais) | Direita (Técnico + Valores) */}
+      {/* Grid Principal */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Coluna Esquerda */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          {/* Card 1: Detalhes do Chamado */}
           <section className="bg-white border border-gray-500 rounded-[10px] p-6 flex flex-col gap-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-gray-400">
                 {formatShortTicketId(ticket.id)}
               </span>
 
-              <DetailStatusBadge status={ticket.status} />
+              <TicketStatusBadge status={ticket.status} />
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -400,30 +396,12 @@ export function TechnicianTicketDetails() {
                     key={item.key}
                     className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3 text-sm"
                   >
-                    <span className="font-bold text-gray-200 truncate">
+                    <span className="font-medium text-gray-200">
                       {item.title}
                     </span>
-
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-gray-300">
-                        {formatCurrency(item.price)}
-                      </span>
-
-                      {ticket.status !== "CLOSED" && (
-                        <button
-                          type="button"
-                          title="Remover adicional"
-                          onClick={() =>
-                            setPageError(
-                              "A remoção de serviço adicional requer endpoint DELETE no backend.",
-                            )
-                          }
-                          className="w-7 h-7 rounded-lg bg-gray-600 hover:bg-feedback-danger/10 text-feedback-danger flex items-center justify-center transition-colors cursor-pointer"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      )}
-                    </div>
+                    <span className="font-bold text-gray-200 whitespace-nowrap">
+                      {formatCurrency(item.price)}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -431,28 +409,26 @@ export function TechnicianTicketDetails() {
           </section>
         </div>
 
-        {/* Coluna Direita: Técnico responsável + Resumo financeiro */}
-        <aside className="lg:col-span-5 bg-white border border-gray-500 rounded-[10px] p-6 flex flex-col gap-6">
-          <div className="flex flex-col gap-3">
+        {/* Coluna Direita: Técnico e Valores */}
+        <section className="lg:col-span-5 bg-white border border-gray-500 rounded-[10px] p-6 flex flex-col gap-6">
+          <div className="flex flex-col gap-2">
             <span className="text-xs font-bold text-gray-400">
               Técnico responsável
             </span>
-
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               {technicianAvatar ? (
                 <img
                   src={technicianAvatar}
                   alt={technicianName}
-                  className="w-9 h-9 rounded-full object-cover shrink-0"
+                  className="w-8 h-8 rounded-full object-cover shrink-0"
                 />
               ) : (
-                <span className="w-9 h-9 rounded-full bg-blue-dark text-white text-xs font-bold flex items-center justify-center shrink-0">
+                <span className="w-8 h-8 rounded-full bg-blue-dark text-white text-xs font-bold flex items-center justify-center shrink-0">
                   {getInitials(technicianName)}
                 </span>
               )}
-
-              <div className="min-w-0 flex flex-col">
-                <span className="text-sm font-bold text-gray-200 truncate">
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-medium text-gray-200 truncate">
                   {technicianName}
                 </span>
                 {technicianEmail && (
@@ -464,28 +440,42 @@ export function TechnicianTicketDetails() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 pt-2">
+          <div className="flex flex-col gap-3">
             <span className="text-xs font-bold text-gray-400">Valores</span>
 
-            <div className="flex items-center justify-between text-xs text-gray-200">
-              <span>Preço base</span>
-              <span>{formatCurrency(basePrice)}</span>
-            </div>
+            {baseService && (
+              <div className="flex items-center justify-between text-xs text-gray-200">
+                <span>Preço base</span>
+                <span>{formatCurrency(basePrice)}</span>
+              </div>
+            )}
 
-            <div className="flex items-center justify-between text-xs text-gray-200">
-              <span>Adicionais</span>
-              <span>{formatCurrency(additionalsTotal)}</span>
-            </div>
+            {additionalServices.length > 0 && (
+              <div className="flex flex-col gap-1.5 pt-1">
+                <span className="text-xs font-bold text-gray-400">
+                  Adicionais
+                </span>
+                {additionalServices.map((item) => (
+                  <div
+                    key={item.key}
+                    className="flex items-center justify-between text-xs text-gray-200"
+                  >
+                    <span>{item.title}</span>
+                    <span>{formatCurrency(item.price)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
 
-            <div className="pt-3 border-t border-gray-500 flex items-center justify-between text-sm font-bold text-gray-200">
+            <div className="flex items-center justify-between pt-3 border-t border-gray-500 text-sm font-bold text-gray-200">
               <span>Total</span>
               <span>{formatCurrency(grandTotal)}</span>
             </div>
           </div>
-        </aside>
+        </section>
       </div>
 
-      {/* Modal: Serviço Adicional */}
+      {/* Modal Adicionar Serviço Adicional */}
       {isAddServiceOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
@@ -530,29 +520,31 @@ export function TechnicianTicketDetails() {
               )}
 
               <Select
-                label="Descrição"
+                label="Serviço"
                 value={selectedServiceId}
                 onChange={setSelectedServiceId}
                 options={serviceOptions}
-                placeholder="Selecione o serviço"
+                placeholder={
+                  serviceOptions.length === 0
+                    ? "Nenhum serviço disponível para adicionar"
+                    : "Selecione um serviço"
+                }
               />
 
-              <div className="flex flex-col gap-1.5">
-                <span className="text-xxs font-bold tracking-wider text-gray-400 uppercase">
-                  Valor
-                </span>
-                <div className="pb-2 border-b border-gray-500 text-sm text-gray-200">
-                  {selectedServiceObj
-                    ? formatCurrency(selectedServiceObj.price)
-                    : "R$ 0,00"}
+              {selectedServiceObj && (
+                <div className="flex items-center justify-between text-xs text-gray-300 pt-1 border-t border-gray-500">
+                  <span>Valor do adicional</span>
+                  <span className="font-bold text-gray-200">
+                    {formatCurrency(selectedServiceObj.price)}
+                  </span>
                 </div>
-              </div>
+              )}
 
               <div className="pt-2 border-t border-gray-500">
                 <Button
                   type="submit"
                   variant="primary"
-                  disabled={isAddingService}
+                  disabled={isAddingService || !selectedServiceId}
                   className="w-full h-10 justify-center"
                 >
                   {isAddingService ? "Salvando..." : "Salvar"}
