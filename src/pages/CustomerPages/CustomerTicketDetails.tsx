@@ -6,8 +6,8 @@ import { api } from "../../services/api";
 import { useAuth } from "../../hooks/useAuth";
 import { getInitials } from "../../utils/formatters";
 import { Button } from "../../components/Button";
-
-type TicketStatus = "OPEN" | "IN_PROGRESS" | "CLOSED";
+import type { TicketStatus } from "../../types/ticket";
+import { TicketStatusBadge } from "../../components/TicketStatusBadge";
 
 interface TicketServiceEntry {
   id: string;
@@ -36,27 +36,6 @@ interface TicketDetail {
   services?: TicketServiceEntry[];
 }
 
-const STATUS_META: Record<
-  TicketStatus,
-  { label: string; badgeClass: string; dotClass: string }
-> = {
-  OPEN: {
-    label: "Aberto",
-    badgeClass: "bg-feedback-danger/15 text-feedback-danger",
-    dotClass: "bg-feedback-danger",
-  },
-  IN_PROGRESS: {
-    label: "Em atendimento",
-    badgeClass: "bg-feedback-info/15 text-feedback-info",
-    dotClass: "bg-feedback-info",
-  },
-  CLOSED: {
-    label: "Encerrado",
-    badgeClass: "bg-feedback-success/15 text-feedback-success",
-    dotClass: "bg-feedback-success",
-  },
-};
-
 function parseAmount(value: number | string | undefined): number {
   if (value === undefined || value === null) return 0;
   const parsed = typeof value === "string" ? Number(value) : Number(value);
@@ -81,18 +60,6 @@ function formatDateTime(dateStr?: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
-}
-
-function StatusTag({ status }: { status: TicketStatus }) {
-  const meta = STATUS_META[status] ?? STATUS_META.OPEN;
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${meta.badgeClass}`}
-    >
-      <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
-      {meta.label}
-    </span>
-  );
 }
 
 export function CustomerTicketDetails() {
@@ -243,7 +210,7 @@ export function CustomerTicketDetails() {
               <span className="text-xs font-semibold text-gray-400">
                 #{shortCode}
               </span>
-              <StatusTag status={ticket.status} />
+              <TicketStatusBadge status={ticket.status} />
             </div>
 
             <div>

@@ -17,8 +17,7 @@ import { TicketStatusBadge } from "../../../components/TicketStatusBadge";
 export function Tickets() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const hasAuth = Boolean(api.defaults.headers.common.Authorization);
-  const [isLoading, setIsLoading] = useState(hasAuth);
+  const [isLoading, setIsLoading] = useState(true);
 
   const navigate = useNavigate();
 
@@ -55,6 +54,15 @@ export function Tickets() {
       <h1 className="text-xl font-bold text-blue-dark leading-[140%]">
         Chamados
       </h1>
+
+      {loadError && (
+        <div
+          role="alert"
+          className="px-4 py-3 rounded-lg border border-feedback-danger/30 bg-feedback-danger/10 text-xs font-medium text-feedback-danger"
+        >
+          {loadError}
+        </div>
+      )}
 
       <div className="w-full bg-white border border-gray-500 rounded-[10px] overflow-hidden">
         <div className="w-full overflow-x-auto">

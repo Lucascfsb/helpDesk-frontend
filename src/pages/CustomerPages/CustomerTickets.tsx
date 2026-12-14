@@ -7,7 +7,8 @@ import { useAuth } from "../../hooks/useAuth";
 import { getInitials } from "../../utils/formatters";
 import { Button } from "../../components/Button";
 
-type TicketStatus = "OPEN" | "IN_PROGRESS" | "CLOSED";
+import type { TicketStatus } from "../../types/ticket";
+import { TicketStatusBadge } from "../../components/TicketStatusBadge";
 
 interface TicketServiceItem {
   id: string;
@@ -34,27 +35,6 @@ interface TicketItem {
   } | null;
   services?: TicketServiceItem[];
 }
-
-const STATUS_META: Record<
-  TicketStatus,
-  { label: string; badgeClass: string; dotClass: string }
-> = {
-  OPEN: {
-    label: "Aberto",
-    badgeClass: "bg-feedback-danger/15 text-feedback-danger",
-    dotClass: "bg-feedback-danger",
-  },
-  IN_PROGRESS: {
-    label: "Em atendimento",
-    badgeClass: "bg-feedback-info/15 text-feedback-info",
-    dotClass: "bg-feedback-info",
-  },
-  CLOSED: {
-    label: "Encerrado",
-    badgeClass: "bg-feedback-success/15 text-feedback-success",
-    dotClass: "bg-feedback-success",
-  },
-};
 
 function formatCurrency(value: number): string {
   return value.toLocaleString("pt-BR", {
@@ -93,18 +73,6 @@ function getMainServiceName(ticket: TicketItem): string {
     return `${firstName} (+${ticket.services.length - 1})`;
   }
   return firstName;
-}
-
-function StatusTag({ status }: { status: TicketStatus }) {
-  const meta = STATUS_META[status] ?? STATUS_META.OPEN;
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${meta.badgeClass}`}
-    >
-      <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
-      {meta.label}
-    </span>
-  );
 }
 
 function TechnicianMiniBadge({
@@ -276,7 +244,7 @@ export function CustomerTickets() {
                     <span className="text-xs font-semibold text-gray-400">
                       #{shortId}
                     </span>
-                    <StatusTag status={ticket.status} />
+                    <TicketStatusBadge status={ticket.status} />
                   </div>
 
                   <div>
@@ -363,7 +331,7 @@ export function CustomerTickets() {
                           />
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <StatusTag status={ticket.status} />
+                          <TicketStatusBadge status={ticket.status} />
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <Link

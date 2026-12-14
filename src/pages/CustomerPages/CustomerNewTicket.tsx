@@ -11,6 +11,29 @@ interface ServiceOption {
   name?: string;
   category?: string | null;
   price: number | string;
+  isActive?: boolean;
+  is_active?: boolean;
+}
+
+const HOUR_SLOTS = [
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
+];
+
+function isServiceActive(service: ServiceOption): boolean {
+  if (typeof service.isActive === "boolean") return service.isActive;
+  if (typeof service.is_active === "boolean") return service.is_active;
+  return true;
 }
 
 function parsePrice(value: number | string | undefined): number {
@@ -30,6 +53,20 @@ function formatCurrency(value: number): string {
   });
 }
 
+function getTodayInSaoPaulo(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+// Converte data (YYYY-MM-DD) + slot (HH:00) em America/Sao_Paulo (-03:00) para ISO UTC
+function buildSaoPauloSlotIso(dateStr: string, slot: string): string {
+  return new Date(`${dateStr}T${slot}:00-03:00`).toISOString();
+}
+
 export function CustomerNewTicket() {
   const navigate = useNavigate();
   const { session } = useAuth();
@@ -44,6 +81,10 @@ export function CustomerNewTicket() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [scheduledDate, setScheduledDate] = useState<string>(() =>
+    getTodayInSaoPaulo(),
+  );
+  const [scheduledSlot, setScheduledSlot] = useState<string>("09:00");
 
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,20 +104,28 @@ export function CustomerNewTicket() {
         const response = await api.get<
           ServiceOption[] | { services: ServiceOption[] }
         >("/services");
-        const list = Array.isArray(response.data)
+        const rawList = Array.isArray(response.data)
           ? response.data
           : (response.data?.services ?? []);
+        const activeList = rawList.filter(isServiceActive);
 
         if (isMounted) {
-          setServices(list);
-          if (list.length > 0) {
-            setSelectedServiceId((prev) => prev || list[0].id);
+          setServices(activeList);
+          if (activeList.length > 0) {
+            setSelectedServiceId((prev) =>
+              activeList.some((item) => item.id === prev)
+                ? prev
+                : activeList[0].id,
+            );
+          } else {
+            setSelectedServiceId("");
           }
         }
       } catch (error) {
         console.error("Erro ao carregar categorias de serviço:", error);
         if (isMounted) {
           setServices([]);
+          setSelectedServiceId("");
           setServicesError(
             "Não foi possível carregar as categorias de serviço.",
           );
@@ -119,13 +168,24 @@ export function CustomerNewTicket() {
       return;
     }
 
+    if (!scheduledDate || !scheduledSlot) {
+      setSubmitError("Selecione a data e o bloco de 1 hora do atendimento.");
+      return;
+    }
+
+    const scheduledAtIso = buildSaoPauloSlotIso(scheduledDate, scheduledSlot);
+    if (Number.isNaN(new Date(scheduledAtIso).getTime())) {
+      setSubmitError("Data ou horário inválido.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       await api.post("/tickets", {
         title: title.trim(),
         description: description.trim() || undefined,
-        scheduledAt: new Date().toISOString(),
+        scheduledAt: scheduledAtIso,
         serviceIds: [selectedServiceId],
       });
 
@@ -158,7 +218,8 @@ export function CustomerNewTicket() {
           <div>
             <h2 className="text-base font-bold text-gray-100">Informações</h2>
             <p className="text-xs text-gray-400 mt-1">
-              Descreva o problema e escolha a categoria de atendimento.
+              Descreva o problema e escolha a categoria e o bloco de 1h
+              (America/Sao_Paulo).
             </p>
           </div>
 
@@ -237,6 +298,50 @@ export function CustomerNewTicket() {
               </p>
             )}
           </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="ticket-date"
+                className="text-xs font-semibold text-gray-300"
+              >
+                Data do atendimento
+              </label>
+              <input
+                id="ticket-date"
+                type="date"
+                min={getTodayInSaoPaulo()}
+                value={scheduledDate}
+                onChange={(e) => setScheduledDate(e.target.value)}
+                className="w-full pb-2.5 pt-1 bg-white border-b border-gray-200 text-sm text-gray-900 focus:outline-none focus:border-blue-dark transition-colors"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="ticket-slot"
+                className="text-xs font-semibold text-gray-300"
+              >
+                Bloco de 1 hora (America/Sao_Paulo)
+              </label>
+              <select
+                id="ticket-slot"
+                value={scheduledSlot}
+                onChange={(e) => setScheduledSlot(e.target.value)}
+                className="w-full pb-2.5 pt-1 bg-white border-b border-gray-200 text-sm text-gray-900 focus:outline-none focus:border-blue-dark transition-colors cursor-pointer"
+              >
+                {HOUR_SLOTS.map((slot) => (
+                  <option
+                    key={slot}
+                    value={slot}
+                    className="bg-white text-gray-900"
+                  >
+                    {slot} — 1h
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
         </section>
 
         {/* Coluna Direita: Resumo */}
@@ -256,6 +361,15 @@ export function CustomerNewTicket() {
           </div>
 
           <div className="flex flex-col gap-1">
+            <span className="text-xs text-gray-400">Agendamento (1h)</span>
+            <span className="text-sm font-semibold text-gray-100">
+              {scheduledDate && scheduledSlot
+                ? `${scheduledDate} às ${scheduledSlot} (America/Sao_Paulo)`
+                : "Selecione data e horário"}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-1">
             <span className="text-xs text-gray-400">Custo inicial</span>
             <span className="text-xl font-bold text-gray-100">
               {formatCurrency(initialCost)}
@@ -263,7 +377,9 @@ export function CustomerNewTicket() {
           </div>
 
           <p className="text-xs text-gray-400 leading-relaxed pt-1 border-t border-gray-200/70">
-            O chamado será automaticamente atribuído a um técnico disponível.
+            O chamado será atribuído apenas a um técnico disponível no bloco de
+            1 hora selecionado, sem troca automática para outro horário ou
+            técnico indisponível.
           </p>
 
           {submitError && (

@@ -39,7 +39,7 @@ function AvailabilityPills({ hours }: { hours: string[] }) {
 export function Technicians() {
   const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [_loadError, setLoadError] = useState<string | null>(null);
 
   const navigate = useNavigate();
 

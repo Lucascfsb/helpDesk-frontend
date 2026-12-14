@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type SubmitEvent } from "react";
-import { ArrowLeft, Camera, Trash2, Upload, X } from "lucide-react";
+import { ArrowLeft, Trash2, Upload, X } from "lucide-react";
 
 import { api } from "../../services/api";
 import { useAuth } from "../../hooks/useAuth";
